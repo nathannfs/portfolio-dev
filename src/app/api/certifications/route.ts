@@ -1,6 +1,6 @@
 import { desc } from "drizzle-orm"
 import { type NextRequest, NextResponse } from "next/server"
-
+import { requireAdmin } from "@/auth/require-admin"
 import { db } from "@/db"
 import { certifications } from "@/db/schema"
 
@@ -18,6 +18,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) {
+    return denied
+  }
+
   try {
     const data = await request.json()
 

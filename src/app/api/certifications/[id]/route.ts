@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm"
 import { type NextRequest, NextResponse } from "next/server"
-
+import { requireAdmin } from "@/auth/require-admin"
 import { db } from "@/db"
 import { certifications } from "@/db/schema"
 
@@ -8,6 +8,11 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin()
+  if (denied) {
+    return denied
+  }
+
   try {
     const { id } = await params
 
@@ -37,6 +42,11 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin()
+  if (denied) {
+    return denied
+  }
+
   try {
     const { id } = await params
     const data = await request.json()

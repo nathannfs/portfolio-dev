@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-
+import { requireAdmin } from "@/auth/require-admin"
 import { hobbies } from "@/db/schema"
 import { db } from "@/lib/db"
 
@@ -10,6 +10,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) {
+    return denied
+  }
+
   try {
     const body = await request.json()
     const { title } = body
